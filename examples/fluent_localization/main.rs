@@ -1,3 +1,5 @@
+#![warn(clippy::pedantic)]
+
 mod translation;
 
 use std::sync::Arc;
@@ -28,7 +30,7 @@ pub async fn welcome(
 ) -> Result<(), Error> {
     use poise::ChoiceParameter as _;
 
-    ctx.say(format!("<@{}> {}", user.id, tr!(ctx, message.name()))).await?;
+    ctx.say(format!("{user} {}", tr!(ctx, message.name()))).await?;
     Ok(())
 }
 
@@ -39,7 +41,7 @@ pub async fn info(ctx: Context<'_>) -> Result<(), Error> {
     let response = tr!(ctx, "guild-info",
         name: &*guild.name,
         emojiCount: guild.emojis.len(),
-        emojis: guild.emojis.iter().map(|e| e.to_string()).collect::<String>(),
+        emojis: guild.emojis.iter().map(ToString::to_string).collect::<String>(),
         roleCount: guild.roles.len(),
         stickerCount: guild.stickers.len(),
     );
@@ -70,17 +72,19 @@ async fn main() {
     let token = serenity::Token::from_env("DISCORD_TOKEN").unwrap();
     let intents = serenity::GatewayIntents::non_privileged();
 
-    let framework = poise::Framework::builder()
-        .options(poise::FrameworkOptions {
-            commands,
+    let options = poise::FrameworkOptions {
+        commands,
+        prefix_options: poise::PrefixFrameworkOptions {
+            mention_as_prefix: true,
             ..Default::default()
-        })
-        .build();
+        },
+        ..Default::default()
+    };
 
     let client = serenity::ClientBuilder::new(token, intents)
-        .data(Arc::new(Data { translations }) as _)
-        .framework(Box::new(framework))
+        .data::<Data>(Arc::new(Data { translations }))
+        .framework(Box::new(poise::Framework::new(options)))
         .await;
 
-    client.unwrap().start().await.unwrap()
+    client.unwrap().start().await.unwrap();
 }

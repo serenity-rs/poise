@@ -4,6 +4,7 @@ use crate::{Context, Error};
 ///
 /// Running this function directly, without any subcommand, is only supported in prefix commands.
 /// Discord doesn't permit invoking the root command of a slash command if it has subcommands.
+///
 /// This command can only be invoked with `parent child1` and `parent child2`, due to the
 /// `subcommand_required` parameter. If you want to allow `parent` to be invoked without a
 /// subcommand, remove the `subcommand_required` parameter.
@@ -13,10 +14,9 @@ use crate::{Context, Error};
     subcommands("child1", "child2"),
     subcommand_required
 )]
-// Omit 'ctx' parameter here. It is not needed, because this function will never be called.
-// TODO: Add a way to remove 'ctx' parameter, when `subcommand_required` is set
+// Omit 'ctx' parameter here. It is not needed because this function will never be called.
 pub async fn parent_subcommand_required(_: Context<'_>) -> Result<(), Error> {
-    // This will never be called, because `subcommand_required` parameter is set
+    // This will never be called, because the `subcommand_required` parameter is set.
     Ok(())
 }
 
