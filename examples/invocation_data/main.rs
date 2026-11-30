@@ -1,8 +1,9 @@
 //! On request of a user, a system to store data across all phases of a single command invocation
-//! was added. See the invocation_data and set_invocation_data methods on Context
+//! was added. See the `invocation_data` and `set_invocation_data` methods on `Context`.
 //!
-//! This module has a test command which stores a dummy payload to check that this string is
-//! available in all phases of command execution
+//! This example has a test command which stores a dummy payload to check that this string is
+//! available in all phases of command execution.
+#![warn(clippy::pedantic)]
 
 use poise::serenity_prelude as serenity;
 
@@ -10,7 +11,7 @@ type Error = Box<dyn std::error::Error + Send + Sync>;
 type Context<'a> = poise::Context<'a, (), Error>;
 
 async fn my_check(ctx: Context<'_>) -> Result<bool, Error> {
-    println!("In command specific check: {:?}", ctx.invocation_data::<&str>().await.as_deref());
+    println!("In command-specific check: {:?}", ctx.invocation_data::<&str>().await.as_deref());
 
     Ok(true)
 }
@@ -24,7 +25,7 @@ async fn my_autocomplete<'a>(
     serenity::CreateAutocompleteResponse::new()
 }
 
-/// Test command to ensure that invocation_data works
+/// Test command to ensure that `invocation_data` works
 #[poise::command(prefix_command, slash_command, check = "my_check")]
 pub async fn invocation_data_test(
     ctx: Context<'_>,
@@ -34,7 +35,7 @@ pub async fn invocation_data_test(
 ) -> Result<(), Error> {
     println!("In command: {:?}", ctx.invocation_data::<&str>().await.as_deref());
 
-    if should_succeed > 0 { Ok(()) } else { Err("".into()) }
+    if should_succeed == 0 { Ok(()) } else { Err("".into()) }
 }
 
 #[poise::command(prefix_command, owners_only)]
@@ -60,8 +61,7 @@ async fn main() {
         },
         command_check: Some(|ctx| {
             Box::pin(async move {
-                // Global command check is the first callback that's invoked, so let's set the
-                // data here
+                // Global command check is the first callback invoked, so we set the data here.
                 println!("Writing invocation data!");
                 ctx.set_invocation_data("hello").await;
 
