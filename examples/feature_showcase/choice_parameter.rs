@@ -7,28 +7,33 @@ pub enum MyStringChoice {
     #[name = "The second choice"]
     #[name = "A single choice can have multiple names"]
     B,
-    // If no name is given, the variant name is used
+    // If no name is given, the variant name is used.
     C,
 }
 
-/// Dummy command to test slash command choice parameters
+/// Make a choice
+///
+/// Demonstrates the use of the `ChoiceParameter` derive macro.
 #[poise::command(prefix_command, slash_command)]
 pub async fn choice(
     ctx: Context<'_>,
     #[description = "The choice you want to choose"] choice: MyStringChoice,
 ) -> Result<(), Error> {
-    ctx.say(format!("You entered {:?}", choice)).await?;
+    ctx.say(format!("You entered {choice:?}")).await?;
     Ok(())
 }
 
-// For simple choices, you can also declare the options inline
+// For simple choices, you can also declare the options inline.
 //
-// Features: supports duplicate options and theoretically any type that implements Display
+// Features: Supports duplicate options and theoretically any type that implements `Display`.
 //
-// Limitations: due to macro limitations (partially self-imposed, partially external), poise
-// currently does not support Options parameters, and only supports parameter types that can be
-// constructed from a literal which can be converted to a string at compile time.
+// Limitations: Due to macro limitations (partially self-imposed, partially external), inline
+// choices currently do not support `Option` parameters, and only support parameter types that can
+// be constructed from a literal which can be converted to a string at compile time.
 
+/// Choose a continent
+///
+/// Demonstrates the use of the `#[choices]` attribute to define string choices inline.
 #[poise::command(slash_command)]
 pub async fn inline_choice(
     ctx: Context<'_>,
@@ -36,10 +41,13 @@ pub async fn inline_choice(
     #[choices("Europe", "Asia", "Africa", "America", "Australia", "Antarctica")]
     continent: &'static str,
 ) -> Result<(), Error> {
-    ctx.say(format!("{} is a great continent!", continent)).await?;
+    ctx.say(format!("{continent} is a great continent!")).await?;
     Ok(())
 }
 
+/// Choose a number
+///
+/// Demonstrates the use of the `#[choices]` attribute to define integer choices inline.
 #[poise::command(slash_command)]
 pub async fn inline_choice_int(
     ctx: Context<'_>,
@@ -48,7 +56,7 @@ pub async fn inline_choice_int(
     number: Option<u32>,
 ) -> Result<(), Error> {
     if let Some(number) = number {
-        ctx.say(format!("You chose {}... for better or for worse", number)).await?;
+        ctx.say(format!("You chose {number}... for better or for worse.")).await?;
     }
     Ok(())
 }

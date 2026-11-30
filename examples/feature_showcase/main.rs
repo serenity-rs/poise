@@ -1,3 +1,6 @@
+#![warn(clippy::pedantic)]
+#![allow(clippy::unused_async)]
+
 mod attachment_parameter;
 mod autocomplete;
 mod bool_parameter;
@@ -20,12 +23,14 @@ mod subcommands;
 mod track_edits;
 mod user_apps;
 
+use std::sync::Arc;
+use std::time::Duration;
+
 use poise::serenity_prelude as serenity;
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
 type Context<'a> = poise::Context<'a, Data, Error>;
-// User data, which is stored and accessible in all command invocations
-pub type Data = ();
+type Data = ();
 
 #[poise::command(prefix_command, owners_only)]
 async fn register_commands(ctx: Context<'_>) -> Result<(), Error> {
@@ -54,7 +59,6 @@ async fn main() {
             checks::delete(),
             checks::ferrisparty(),
             checks::cooldowns(),
-            checks::minmax(),
             checks::get_guild_name(),
             checks::only_in_dms(),
             checks::lennyface(),
@@ -69,23 +73,34 @@ async fn main() {
             inherit_checks::parent_checks(),
             localization::welcome(),
             modal::modal(),
+            modal::modal_with_defaults(),
             modal::component_modal(),
             paginate::paginate(),
             panic_handler::div(),
             parameter_attributes::addmultiple(),
             parameter_attributes::voiceinfo(),
+            parameter_attributes::display_text(),
+            parameter_attributes::reverse(),
             parameter_attributes::say(),
+            parameter_attributes::test_flag(),
+            parameter_attributes::test_fromstr(),
             parameter_attributes::punish(),
             parameter_attributes::stringlen(),
             raw_identifiers::r#move(),
             response_with_reply::reply(),
             subcommands::parent(),
             subcommand_required::parent_subcommand_required(),
-            track_edits::test_reuse_response(),
             track_edits::add(),
+            track_edits::test_reuse_response(),
+            user_apps::everywhere(),
+            user_apps::everywhere_context(),
+            user_apps::user_install(),
+            user_apps::not_in_guilds(),
+            user_apps::user_install_guild(),
         ],
         prefix_options: poise::PrefixFrameworkOptions {
             prefix: Some("~".into()),
+            edit_tracker: Some(Arc::new(poise::EditTracker::for_timespan(Duration::from_hours(1)))),
             non_command_message: Some(|_, msg| {
                 Box::pin(async move {
                     println!("non command message!: {}", msg.content);
@@ -96,10 +111,9 @@ async fn main() {
         },
         on_error: |error| {
             Box::pin(async move {
-                println!("what the hell");
                 match error {
                     poise::FrameworkError::ArgumentParse { error, .. } => {
-                        println!("Parse error: {error:?}")
+                        println!("Parse error: {error:?}");
                     },
                     other => poise::builtins::on_error(other).await.unwrap(),
                 }
@@ -116,5 +130,5 @@ async fn main() {
         .framework(Box::new(poise::Framework::new(framework_options)))
         .await;
 
-    client.unwrap().start().await.unwrap()
+    client.unwrap().start().await.unwrap();
 }

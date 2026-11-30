@@ -1,8 +1,10 @@
+use std::fmt::Write as _;
+
 use crate::{Context, Error};
 
 /// Vote for something
 ///
-/// Enter `~vote pumpkin` to vote for pumpkins
+/// Enter `~vote pumpkin` to vote for pumpkins.
 #[poise::command(prefix_command, slash_command)]
 pub async fn vote(
     ctx: Context<'_>,
@@ -10,7 +12,7 @@ pub async fn vote(
 ) -> Result<(), Error> {
     let data = ctx.data();
 
-    // Lock the Mutex in a block {} so the Mutex isn't locked across an await point
+    // Lock the Mutex inside a block {} to avoid holding the lock across an await point.
     let num_votes = {
         let mut hash_map = data.votes.lock().unwrap();
         let num_votes = hash_map.entry(choice.clone()).or_default();
@@ -18,14 +20,15 @@ pub async fn vote(
         *num_votes
     };
 
-    let response = format!("Successfully voted for {choice}. {choice} now has {num_votes} votes!");
+    let response =
+        format!("Successfully voted for {choice}. {choice} now has {num_votes} vote(s)!");
     ctx.say(response).await?;
     Ok(())
 }
 
 /// Retrieve number of votes
 ///
-/// Retrieve the number of votes either in general, or for a specific choice:
+/// Retrieve the number of votes, either in general or for a specific choice:
 /// ```
 /// ~getvotes
 /// ~getvotes pumpkin
@@ -38,14 +41,14 @@ pub async fn getvotes(
     if let Some(choice) = choice {
         let num_votes = *ctx.data().votes.lock().unwrap().get(&choice).unwrap_or(&0);
         let response = match num_votes {
-            0 => format!("Nobody has voted for {} yet", choice),
-            _ => format!("{} people have voted for {}", num_votes, choice),
+            0 => format!("Nobody has voted for {choice} yet."),
+            _ => format!("{choice} has received {num_votes} vote(s)."),
         };
         ctx.say(response).await?;
     } else {
         let mut response = String::new();
         for (choice, num_votes) in ctx.data().votes.lock().unwrap().iter() {
-            response += &format!("{}: {} votes", choice, num_votes);
+            writeln!(response, "{choice}: {num_votes} vote(s)")?;
         }
 
         if response.is_empty() {
@@ -53,7 +56,7 @@ pub async fn getvotes(
         }
 
         ctx.say(response).await?;
-    };
+    }
 
     Ok(())
 }
