@@ -1,10 +1,10 @@
 use poise::serenity_prelude as serenity;
 
-type Data = (); // User data, which is stored and accessible in all command invocations
+type Data = (); // User data, which is stored and accessible in all command invocations.
 type Error = Box<dyn std::error::Error + Send + Sync>;
 type Context<'a> = poise::Context<'a, Data, Error>;
 
-/// Displays your or another user's account creation date
+/// Displays your or another user's account creation date.
 #[poise::command(slash_command, prefix_command)]
 async fn age(
     ctx: Context<'_>,
@@ -32,6 +32,10 @@ async fn main() {
 
     let options = poise::FrameworkOptions {
         commands: vec![register_commands(), age()],
+        prefix_options: poise::PrefixFrameworkOptions {
+            mention_as_prefix: true,
+            ..Default::default()
+        },
         ..Default::default()
     };
 
