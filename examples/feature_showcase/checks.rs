@@ -32,9 +32,8 @@ pub async fn modonly(ctx: Context<'_>) -> Result<(), Error> {
 pub async fn delete(
     ctx: Context<'_>,
     #[description = "Message to be deleted"] msg: serenity::Message,
-    reason: Option<String>,
 ) -> Result<(), Error> {
-    msg.delete(ctx.http(), reason.as_deref()).await?;
+    msg.delete(ctx.http()).await?;
     Ok(())
 }
 
