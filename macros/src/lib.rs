@@ -445,6 +445,7 @@ pub fn choice_parameter(input: TokenStream) -> TokenStream {
 /// - `#[checkbox_group("", "")]`: Supports 1-10 **unique** options (up to 100 chars each), defined
 ///   in the attribute. Returns `FixedArray<String>`.
 /// - `#[checkbox]`: Returns `true` if checked, `false` if unchecked.
+/// - `#[colour_picker]`: Returns [`Colour`].
 ///
 /// Optionally, emojis and/or descriptions may be added to string select menu options. Radio group
 /// options and checkbox group options support descriptions, but not emojis.
@@ -660,6 +661,7 @@ pub fn choice_parameter(input: TokenStream) -> TokenStream {
 /// [`FixedArray<Role>`]:https://docs.rs/serenity/latest/serenity/model/guild/struct.Role.html
 /// [`FixedArray<GenericChannelId>`]:https://serenity-rs.github.io/serenity/next/serenity/model/id/struct.GenericChannelId.html
 /// [`Mentionables`]:https://serenity-rs.github.io/poise/next/poise/modal/struct.Mentionables.html
+/// [`Colour`]:https://docs.rs/serenity/latest/serenity/model/colour/struct.Colour.html
 /// [`ChannelType`]:https://docs.rs/serenity/latest/serenity/model/channel/enum.ChannelType.html
 /// [File Type Filtering]: https://docs.discord.com/developers/reference#file-type-filtering
 /// [`execute_modal()`]:https://serenity-rs.github.io/poise/next/poise/modal/fn.execute_modal.html
@@ -689,6 +691,7 @@ pub fn choice_parameter(input: TokenStream) -> TokenStream {
         checkbox_group,
         checkbox_group_descriptions,
         checkbox,
+        colour_picker,
         min_values,
         max_values,
     )
