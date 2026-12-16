@@ -35,7 +35,7 @@ pub trait ArgumentConvert: Sized {
 
 #[async_trait::async_trait]
 impl ArgumentConvert for String {
-    type Err = std::convert::Infallible;
+    type Err = !;
 
     async fn convert(
         _: impl serenity::CacheHttp,

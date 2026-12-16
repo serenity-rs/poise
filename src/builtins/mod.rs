@@ -194,7 +194,7 @@ pub async fn on_error<
         crate::FrameworkError::NonCommandMessage { error, .. } => {
             tracing::warn!("error in non-command message handler: {}", display_error(error));
         },
-        crate::FrameworkError::__NonExhaustive(unreachable) => match unreachable {},
+        crate::FrameworkError::__NonExhaustive(unreachable) => unreachable,
     }
 
     Ok(())

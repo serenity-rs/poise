@@ -179,7 +179,7 @@ pub enum FrameworkError<'a, U, E> {
     },
     // #[non_exhaustive] forbids struct update syntax for ?? reason
     #[doc(hidden)]
-    __NonExhaustive(std::convert::Infallible),
+    __NonExhaustive(!),
 }
 
 impl<'a, U: Send + Sync + 'static, E> FrameworkError<'a, U, E> {
@@ -204,7 +204,7 @@ impl<'a, U: Send + Sync + 'static, E> FrameworkError<'a, U, E> {
             Self::UnknownCommand { framework, .. }
             | Self::UnknownInteraction { framework, .. }
             | Self::NonCommandMessage { framework, .. } => framework.serenity_context,
-            Self::__NonExhaustive(unreachable) => match unreachable {},
+            Self::__NonExhaustive(unreachable) => unreachable,
         }
     }
 
@@ -229,7 +229,7 @@ impl<'a, U: Send + Sync + 'static, E> FrameworkError<'a, U, E> {
             | Self::UnknownInteraction { .. }
             | Self::NonCommandMessage { .. }
             | Self::DynamicPrefix { .. } => return None,
-            Self::__NonExhaustive(unreachable) => match unreachable {},
+            Self::__NonExhaustive(unreachable) => unreachable,
         })
     }
 
@@ -382,7 +382,7 @@ impl<U: Send + Sync + 'static, E: std::fmt::Display> std::fmt::Display
                     msg.channel_id, msg.id
                 )
             },
-            Self::__NonExhaustive(unreachable) => match *unreachable {},
+            Self::__NonExhaustive(unreachable) => *unreachable,
         }
     }
 }
@@ -412,7 +412,7 @@ where
             Self::Command { error, .. }
             | Self::DynamicPrefix { error, .. }
             | Self::NonCommandMessage { error, .. } => Some(error),
-            Self::__NonExhaustive(unreachable) => match *unreachable {},
+            Self::__NonExhaustive(unreachable) => *unreachable,
         }
     }
 }

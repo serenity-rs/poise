@@ -73,13 +73,11 @@ where
 
     let author_missing_perms = permissions
         .author_permissions
-        .map(|permissions| author_required_permissions - permissions)
-        .unwrap_or_default();
+        .map_or_default(|permissions| author_required_permissions - permissions);
 
     let bot_missing_perms = permissions
         .bot_permissions
-        .map(|permissions| bot_required_permissions - permissions)
-        .unwrap_or_default();
+        .map_or_default(|permissions| bot_required_permissions - permissions);
 
     Some((author_missing_perms, bot_missing_perms))
 }

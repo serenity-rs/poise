@@ -286,13 +286,11 @@ context_methods! {
             Self::Prefix(x) => x
                 .command_tree
                 .split_last()
-                .map(|(_, parent_commands)| parent_commands)
-                .unwrap_or_default(),
+                .map_or_default(|(_, parent_commands)| parent_commands),
             Self::Application(x) => x
                 .command_tree
                 .split_last()
-                .map(|(_, parent_commands)| parent_commands)
-                .unwrap_or_default(),
+                .map_or_default(|(_, parent_commands)| parent_commands),
         }
     }
 
