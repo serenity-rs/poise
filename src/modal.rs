@@ -11,7 +11,7 @@ pub fn find_modal_text(
     custom_id: &str,
 ) -> Option<String> {
     for row in &mut data.components {
-        let text = match row.components.get_mut(0) {
+        let text = match row.components.first_mut() {
             Some(serenity::ActionRowComponent::InputText(text)) => text,
             Some(_) => {
                 tracing::warn!("unexpected non input text component in modal response");
