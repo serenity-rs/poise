@@ -36,6 +36,7 @@ struct FieldAttributes {
     checkbox_group: Option<crate::util::List<String>>,
     checkbox_group_descriptions: Option<crate::util::List<String>>,
     checkbox: Option<()>,
+    colour_picker: Option<()>,
     min_values: darling::util::SpannedValue<Option<u8>>,
     max_values: darling::util::SpannedValue<Option<u8>>,
 }
@@ -114,6 +115,7 @@ pub fn modal(input: syn::DeriveInput) -> Result<TokenStream, darling::Error> {
             + u8::from(field_attrs.radio_group.is_some())
             + u8::from(field_attrs.checkbox_group.is_some())
             + u8::from(field_attrs.checkbox.is_some())
+            + u8::from(field_attrs.colour_picker.is_some())
             > 1
         {
             let err = "cannot have multiple interactive component attributes on a single field";
@@ -221,6 +223,36 @@ pub fn modal(input: syn::DeriveInput) -> Result<TokenStream, darling::Error> {
 
             parsers.push(quote::quote! {
                 #field_ident: poise::find_modal_data(&mut data, stringify!(#field_ident)).checked,
+            });
+
+            continue;
+        }
+
+        // If field is a colour picker component, process and continue.
+        if field_attrs.colour_picker.is_some() {
+            builders.push(quote::quote! {
+                serenity::CreateModalComponent::Label(
+                    serenity::CreateLabel::colour_picker(
+                        #label,
+                        {
+                            let mut b = serenity::CreateColourPicker::new(stringify!(#field_ident));
+                            if let Some(defaults) = &mut defaults {
+                                let default = std::mem::take(&mut defaults.#field_ident);
+                                if let Some(default) = Option::<serenity::Colour>::from(default) {
+                                    b = b.default(default);
+                                }
+                            }
+                            b.required(#required)
+                        }
+                    )
+                    #( .description(#description) )*
+                ),
+            });
+
+            parsers.push(quote::quote! {
+                #field_ident: poise::find_modal_data(&mut data, stringify!(#field_ident))
+                    .colour
+                    #ok_or,
             });
 
             continue;

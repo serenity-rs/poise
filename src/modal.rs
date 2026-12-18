@@ -58,6 +58,8 @@ pub struct ModalDataResolved {
     /// The `bool` value representing the state of a checkbox component:
     /// `true` if checked, `false` if unchecked.
     pub checked: bool,
+    /// The selected colour from a colour picker component.
+    pub colour: Option<serenity::Colour>,
 }
 
 impl ModalDataResolved {
@@ -229,6 +231,15 @@ impl From<&mut serenity::all::Checkbox> for ModalDataResolved {
     }
 }
 
+impl From<&mut serenity::all::ColourPicker> for ModalDataResolved {
+    fn from(colour_picker: &mut serenity::all::ColourPicker) -> Self {
+        Self {
+            colour: colour_picker.value,
+            ..Default::default()
+        }
+    }
+}
+
 /// Meant for use in derived [`Modal::parse`] implementation.
 ///
 /// Retrieves the resolved modal interaction data from the component that has the given
@@ -268,6 +279,11 @@ pub fn find_modal_data(
                 },
                 serenity::LabelComponent::Checkbox(checkbox) if checkbox.custom_id == custom_id => {
                     return ModalDataResolved::from(checkbox);
+                },
+                serenity::LabelComponent::ColourPicker(colour_picker)
+                    if colour_picker.custom_id == custom_id =>
+                {
+                    return ModalDataResolved::from(colour_picker);
                 },
                 _ => {},
             }
