@@ -8,7 +8,7 @@ pub(super) fn get_author_and_bot_permissions(
     interaction: &serenity::CommandInteraction,
 ) -> PermissionsInfo {
     let err = "member is Some if interaction is in guild";
-    let author_member = interaction.member.as_ref().expect(err);
+    let author_member = interaction.member().expect(err);
 
     let err = "should always be some as inside interaction";
     let mut author_permissions = author_member.permissions.expect(err);
