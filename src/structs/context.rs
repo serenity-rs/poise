@@ -215,7 +215,7 @@ context_methods! {
     /// Warning: can clone the entire Member instance out of the cache
     pub async fn author_member(self) -> Option<Cow<'a, serenity::Member>> {
         if let Self::Application(ctx) = self {
-            ctx.interaction.member.as_deref().map(Cow::Borrowed)
+            ctx.interaction.member().map(Cow::Borrowed)
         } else {
             self.guild_id()?
                 .member(self.serenity_context(), self.author().id)
@@ -238,7 +238,7 @@ context_methods! {
     #[must_use]
     pub fn author(self) -> &'a serenity::User {
         match self {
-            Self::Application(ctx) => &ctx.interaction.user,
+            Self::Application(ctx) => ctx.interaction.user(),
             Self::Prefix(ctx) => &ctx.msg.author,
         }
     }
