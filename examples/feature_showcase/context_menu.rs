@@ -2,11 +2,13 @@ use poise::serenity_prelude as serenity;
 
 use crate::{Context, Error};
 
-/// Query information about a Discord profile
+/// Query information about a user
+///
+/// Demonstrates a User context menu command.
 #[poise::command(context_menu_command = "User information", slash_command)]
 pub async fn user_info(
     ctx: Context<'_>,
-    #[description = "Discord profile to query information about"] user: serenity::User,
+    #[description = "User to query information about"] user: serenity::User,
 ) -> Result<(), Error> {
     let response = format!("**Name**: {}\n**Created**: {}", user.name, user.id.created_at());
 
@@ -14,7 +16,9 @@ pub async fn user_info(
     Ok(())
 }
 
-/// Echo content of a message
+/// Echo the content of a message
+///
+/// Demonstrates a Message context menu command.
 #[poise::command(context_menu_command = "Echo", slash_command)]
 pub async fn echo(
     ctx: Context<'_>,

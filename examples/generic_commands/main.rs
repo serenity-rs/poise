@@ -1,7 +1,8 @@
-//! If you need it, poise-annotated command functions can also be generic over the user data type
-//! or error type
+//! If necessary, poise-annotated command functions can also be generic over the user data type
+//! or error type.
 //!
-//! The original use case for this feature was to have the same command in two different bots
+//! The original use case for this feature was to have the same command in two different bots.
+#![warn(clippy::pedantic)]
 
 #[poise::command(slash_command)]
 pub async fn example<U: Send + Sync + 'static, E>(ctx: poise::Context<'_, U, E>) -> Result<(), E> {

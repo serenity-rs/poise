@@ -1,4 +1,4 @@
-//! Wraps the fluent API and provides easy to use functions and macros for translation
+//! Wraps the Fluent API and provides easy-to-use functions and macros for translation.
 
 use std::borrow::Cow;
 
@@ -18,7 +18,7 @@ pub struct Translations {
 /// - `tr!(ctx, "identifier")` (no arguments)
 /// - `tr!(ctx, "identifier", arg1: VALUE1, arg2: VALUE2)` (with arguments)
 ///
-/// Doesn't support retrieving message attributes
+/// Doesn't support retrieving message attributes.
 macro_rules! tr {
     ( $ctx:ident, $id:expr $(, $argname:ident: $argvalue:expr )* $(,)? ) => {{
         #[allow(unused_mut)]
@@ -30,7 +30,7 @@ macro_rules! tr {
 }
 pub(crate) use tr;
 
-/// Given a language file and message identifier, returns the translation
+/// Given a language file and message identifier, returns the translation.
 pub fn format(
     bundle: &'static FluentBundle,
     id: &str,
@@ -46,7 +46,7 @@ pub fn format(
     Some(formatted)
 }
 
-/// Retrieves the appropriate language file depending on user locale and calls [`format`]
+/// Retrieves the appropriate language file depending on user locale and calls [`format`].
 pub fn get(
     ctx: Context,
     id: &'static str,
@@ -55,36 +55,36 @@ pub fn get(
 ) -> Cow<'static, str> {
     let translations = &ctx.data().translations;
     ctx.locale()
-        // Try to get the language-specific translation
+        // Try to get the language-specific translation.
         .and_then(|locale| format(translations.other.get(locale)?, id, attr, args))
-        // Otherwise, fall back on main translation
+        // Otherwise, fall back on main translation.
         .or_else(|| format(&translations.main, id, attr, args))
-        // If this message ID is not present in any translation files whatsoever
+        // If this message ID is not present in any translation files whatsoever.
         .unwrap_or_else(|| {
-            tracing::warn!("unknown fluent message identifier `{}`", id);
+            tracing::warn!("unknown fluent message identifier `{id}`");
             Cow::Borrowed(id)
         })
 }
 
-/// Parses the `translations/` folder into a set of language files (FluentBundle)
+/// Parses the `translations/` folder into a set of language files (`FluentBundle`).
 pub fn read_ftl() -> Result<Translations, Error> {
     fn read_single_ftl(path: &std::path::Path) -> Result<(String, FluentBundle), Error> {
-        // Extract locale from filename
+        // Extract locale from filename.
         let locale = path.file_stem().ok_or("invalid .ftl filename")?;
         let locale = locale.to_str().ok_or("invalid filename UTF-8")?;
 
-        // Load .ftl resource
+        // Load .ftl resource.
         let file_contents = std::fs::read_to_string(path)?;
         let resource = fluent::FluentResource::try_new(file_contents)
-            .map_err(|(_, e)| format!("failed to parse {:?}: {:?}", path, e))?;
+            .map_err(|(_, e)| format!("failed to parse {}: {e:?}", path.display()))?;
 
-        // Associate .ftl resource with locale and bundle it
+        // Associate .ftl resource with locale and bundle it.
         let mut bundle = FluentBundle::new_concurrent(vec![
-            locale.parse().map_err(|e| format!("invalid locale `{}`: {}", locale, e))?,
+            locale.parse().map_err(|e| format!("invalid locale `{locale}`: {e}"))?,
         ]);
         bundle
             .add_resource(resource)
-            .map_err(|e| format!("failed to add resource to bundle: {:?}", e))?;
+            .map_err(|e| format!("failed to add resource to bundle: {e:?}"))?;
 
         Ok((locale.to_string(), bundle))
     }
@@ -97,18 +97,18 @@ pub fn read_ftl() -> Result<Translations, Error> {
     })
 }
 
-/// Given a set of language files, fills in command strings and their localizations accordingly
+/// Given a set of language files, fills in command strings and their localizations accordingly.
 pub fn apply_translations(
     translations: &'static Translations,
     commands: &mut [poise::Command<Data, Error>],
 ) {
     for command in &mut *commands {
-        // Add localizations
+        // Add localizations.
         for (locale, bundle) in &translations.other {
-            // Insert localized command name and description
-            let localized_command_name = match format(bundle, &command.name, None, None) {
-                Some(x) => x,
-                None => continue, // no localization entry => skip localization
+            // Insert localized command name and description.
+            let Some(localized_command_name) = format(bundle, &command.name, None, None) else {
+                // If no localization entry, skip localization.
+                continue;
             };
 
             let locale = Cow::Borrowed(locale.as_str());
@@ -122,7 +122,7 @@ pub fn apply_translations(
             ));
 
             for parameter in &mut command.parameters {
-                // Insert localized parameter name and description
+                // Insert localized parameter name and description.
                 parameter.name_localizations.to_mut().push((
                     locale.clone(),
                     format(bundle, &command.name, Some(&parameter.name), None).unwrap(),
@@ -138,7 +138,7 @@ pub fn apply_translations(
                     .unwrap(),
                 ));
 
-                // If this is a choice parameter, insert its localized variants
+                // If this is a choice parameter, insert its localized variants.
                 for choice in parameter.choices.to_mut().iter_mut() {
                     choice
                         .localizations
@@ -149,20 +149,20 @@ pub fn apply_translations(
         }
 
         // At this point, all translation files have been applied. However, if a user uses a locale
-        // we haven't explicitly inserted, there would be no translations at all -> blank texts. So,
+        // we haven't explicitly inserted, there would be no translations at all (blank texts). So,
         // we use the "main" translation file (en-US) as the non-localized strings.
 
-        // Set fallback command name and description to en-US
+        // Set fallback command name and description to en-US.
         let bundle = &translations.main;
         match format(bundle, &command.name, None, None) {
             Some(x) => command.name = x,
-            None => continue, // no localization entry => keep hardcoded names
+            None => continue, // If no localization entry, keep hardcoded names.
         }
         command.description =
             Some(format(bundle, &command.name, Some("description"), None).unwrap());
 
         for parameter in &mut command.parameters {
-            // Set fallback parameter name and description to en-US
+            // Set fallback parameter name and description to en-US.
             parameter.name = format(bundle, &command.name, Some(&parameter.name), None).unwrap();
             parameter.description = Some(
                 format(
@@ -174,7 +174,7 @@ pub fn apply_translations(
                 .unwrap(),
             );
 
-            // If this is a choice parameter, set the choice names to en-US
+            // If this is a choice parameter, set the choice names to en-US.
             for choice in parameter.choices.to_mut().iter_mut() {
                 choice.name = format(bundle, &choice.name, None, None).unwrap();
             }

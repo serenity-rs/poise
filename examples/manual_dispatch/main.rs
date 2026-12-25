@@ -1,9 +1,9 @@
-//! poise::Framework handles client creation and event handling for you. Alternatively, you can
-//! do that yourself and merely forward the events you receive to poise. This example shows how.
+//! `poise::Framework` normally takes care of client creation and event handling for you. This
+//! example shows how to handle these on your own and simply forward events you receive to poise.
 //!
-//! Note: this example configures no designated prefix. Mention the bot as a prefix instead. For
-//! that to work, please adjust the bot ID below to your bot, for the mention parsing to work.
-#![allow(clippy::single_match)]
+//! Note: This example does not set a custom prefix; mention the bot as a prefix instead.
+#![warn(clippy::pedantic)]
+#![expect(clippy::single_match)]
 
 use std::sync::Arc;
 
@@ -20,12 +20,13 @@ async fn ping(ctx: poise::Context<'_, (), Error>) -> Result<(), Error> {
 struct Handler {
     options: poise::FrameworkOptions<(), Error>,
 }
+
 #[serenity::async_trait]
 impl serenity::EventHandler for Handler {
     async fn dispatch(&self, serenity_context: &serenity::Context, event: &serenity::FullEvent) {
         match event {
             serenity::FullEvent::Message { new_message, .. } => {
-                // FrameworkContext contains all data that poise::Framework usually manages
+                // `FrameworkContext` contains all data that `poise::Framework` normally manages.
                 let framework_data = poise::FrameworkContext {
                     serenity_context,
                     options: &self.options,
@@ -47,8 +48,8 @@ impl serenity::EventHandler for Handler {
                     err.handle(&self.options).await;
                 }
             },
-            // For slash commands or edit tracking to work, forward InteractionCreate and
-            // MessageUpdate.
+            // For slash commands to work, forward `InteractionCreate`. For edit tracking, forward
+            // `MessageUpdate`.
             _ => {},
         }
     }
@@ -56,15 +57,19 @@ impl serenity::EventHandler for Handler {
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    let token = serenity::Token::from_env("DISCORD_TOKEN").unwrap();
+    let token = serenity::Token::from_env("DISCORD_TOKEN")?;
     let intents = serenity::GatewayIntents::non_privileged();
     let mut handler = Handler {
         options: poise::FrameworkOptions {
             commands: vec![ping()],
+            prefix_options: poise::PrefixFrameworkOptions {
+                mention_as_prefix: true,
+                ..Default::default()
+            },
             ..Default::default()
         },
     };
-    poise::set_qualified_names(&mut handler.options.commands); // some setup
+    poise::set_qualified_names(&mut handler.options.commands); // Some setup.
 
     let mut client =
         serenity::Client::builder(token, intents).event_handler(Arc::new(handler)).await?;

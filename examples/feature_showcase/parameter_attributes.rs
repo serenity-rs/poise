@@ -2,25 +2,30 @@ use poise::serenity_prelude as serenity;
 
 use crate::{Context, Error};
 
-/// Adds multiple numbers
+/// Add multiple numbers
 ///
-/// Demonstrates `#[min]` and `#[max]`
+/// Demonstrates the `#[min]` and `#[max]` input filters.
+///
+/// Note that while this command will work as a prefix or slash command, the `#[min]` and `#[max]`
+/// input filters only work for slash commands.
 #[poise::command(prefix_command, slash_command)]
 pub async fn addmultiple(
     ctx: Context<'_>,
     #[description = "An operand"] a: i8,
     #[description = "An operand"] b: u64,
     #[description = "An operand"]
-    #[min = 1234567890123456_i64]
-    #[max = 1234567890987654_i64]
+    #[min = 1_234_567_890_123_456_i64]
+    #[max = 1_234_567_890_987_654_i64]
     c: i64,
 ) -> Result<(), Error> {
-    ctx.say(format!("Result: {}", a as i128 + b as i128 + c as i128)).await?;
+    ctx.say(format!("Result: {}", i128::from(a) + i128::from(b) + i128::from(c))).await?;
 
     Ok(())
 }
 
-/// Demonstrates `#[channel_types]`
+/// Display information about a voice channel
+///
+/// Demonstrates the `#[channel_types]` input filter.
 #[poise::command(slash_command)]
 pub async fn voiceinfo(
     ctx: Context<'_>,
@@ -46,7 +51,9 @@ pub async fn voiceinfo(
     Ok(())
 }
 
-/// Demonstrates `#[file_types]`
+/// Display the content of a text file
+///
+/// Demonstrates the `#[file_types]` input filter.
 #[poise::command(slash_command)]
 pub async fn display_text(
     ctx: Context<'_>,
@@ -55,15 +62,16 @@ pub async fn display_text(
     file: serenity::Attachment,
 ) -> Result<(), Error> {
     let file = file.download().await?;
-    let response = str::from_utf8(file.as_slice())?;
+    let content = str::from_utf8(file.as_slice())?;
+    let response = content.chars().take(2000).collect::<String>();
 
     ctx.say(response).await?;
     Ok(())
 }
 
-/// Parses arguments starting from the end of the string.
+/// Parse arguments starting from the end of a string
 ///
-/// Demonstrates `#[lazy]`
+/// Demonstrates the `#[lazy]` parser attribute.
 #[poise::command(prefix_command)]
 pub async fn reverse(
     ctx: Context<'_>,
@@ -83,9 +91,9 @@ pub async fn reverse(
     Ok(())
 }
 
-/// Echoes the string you give it
+/// Echo the provided string
 ///
-/// Demonstrates `#[rest]`
+/// Demonstrates the `#[rest]` parser attribute.
 #[poise::command(prefix_command, slash_command)]
 pub async fn say(
     ctx: Context<'_>,
@@ -97,7 +105,9 @@ pub async fn say(
     Ok(())
 }
 
-/// Demonstrates `#[flag]`
+/// Respond if the `flag` argument is provided (prefix) or set to `true` (slash)
+///
+/// Demonstrates the `#[flag]` parser attribute.
 #[poise::command(prefix_command, slash_command)]
 pub async fn test_flag(ctx: Context<'_>, #[flag] flag: bool) -> Result<(), Error> {
     if flag {
@@ -106,7 +116,9 @@ pub async fn test_flag(ctx: Context<'_>, #[flag] flag: bool) -> Result<(), Error
     Ok(())
 }
 
-/// Demonstrates `#[string]`
+/// Display the provided `IpAddr`
+///
+/// Demonstrates the `#[string]` parser attribute.
 #[poise::command(prefix_command, slash_command)]
 pub async fn test_fromstr(
     ctx: Context<'_>,
@@ -123,7 +135,9 @@ pub enum PunishType {
     Mute,
 }
 
-/// Punishment command for testing the rename macro
+/// A dummy punishment command
+///
+/// Demonstrates the `#[rename]` meta property attribute.
 #[poise::command(slash_command)]
 pub async fn punish(
     ctx: Context<'_>,
@@ -142,6 +156,9 @@ pub async fn punish(
     Ok(())
 }
 
+/// Display a string of 3-5 characters
+///
+/// Demonstrates the `#[min_length]` and `#[max_length]` input filters (slash only).
 #[poise::command(slash_command)]
 pub async fn stringlen(
     ctx: Context<'_>,
@@ -149,6 +166,6 @@ pub async fn stringlen(
     #[max_length = 5]
     s: String,
 ) -> Result<(), Error> {
-    ctx.say(format!("you wrote: {}", s)).await?;
+    ctx.say(format!("You wrote: {s}")).await?;
     Ok(())
 }
