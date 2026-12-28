@@ -17,8 +17,8 @@ changes go.
 
 Given this project depends on Serenity, which follows a similar development
 scheme, there is also the `serenity-next` branch. It contains fixes to make the
-project work for people who depend on its `next` branch instead of its `current`
-branch or the crates.io release.
+project work for people who depend on Serenity's `next` branch instead of its
+`current` branch or the crates.io release.
 
 # Testing
 
@@ -55,12 +55,15 @@ We have an 80 characters per line soft limit. In case readability would suffer
 and to support descriptive naming, 100 characters is our hard limit, enforced
 by rustfmt.
 
+Note that our rustfmt configuration uses unstable features! You will have to
+install the nightly toolchain of Rust through [`rustup`] in order to format
+your code.
+
 ## Unsafe
 
-Code that defines or uses `unsafe` functions must be reasoned with comments.
-`unsafe` code can pose a potential for undefined behaviour related bugs and other
-kinds of bugs to sprout if misused, weakening security. If you commit code containing
-`unsafe`, you should confirm that its usage is necessary and correct.
+Unsafe code is forbidden, and safe alternatives must be found. This can be mitigated
+by using a third party crate to offload the burden of justifying the `unsafe` code, or
+finding a safe alternative.
 
 # Comment / Documentation style
 
@@ -115,4 +118,5 @@ However, generating entire functions, structs, or other substantial code blocks 
 All contributions should represent your own understanding and work. AI tools may assist with syntax and boilerplate, but the logic, design, and written content must be your own.
 
 [test_ci]: .github/workflows/ci.yml
+[`rustup`]: https://rustup.rs/
 [in-links]: https://github.com/rust-lang/rfcs/blob/master/text/1946-intra-rustdoc-links.md
