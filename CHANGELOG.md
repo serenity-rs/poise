@@ -31,6 +31,33 @@ this find-and-replace regex (VSCode flavor):
 - Replace: [@$1](https://github.com/$1)
 -->
 
+# 0.7.2
+
+New features:
+- Add `crate` option to poise macros ([7346bc1](https://github.com/serenity-rs/poise/commit/7346bc165532c65160df62be3114d6b279d9ce48))
+  - Crates that re-export poise no longer require their users to add poise as a dependency. The following is now possible:
+    ```rust
+    #[command(crate = "my_crate::poise", slash_command)]
+    pub async fn hello_world(ctx: Context<'_>) -> Result<(), Error> {...}
+    ```
+    ```rust
+    #[derive(my_crate::poise::Modal)]
+    #[poise(crate = "my_crate::poise")]
+    enum SomeEnum {...}
+    ```
+    `#[command]` defaults to `::poise` and derives default to `poise`.
+
+Behavior changes:
+- Fix `unreachable_code` warning in prefix commands
+
+Miscellaneous:
+- Add `CONTRIBUTING.md` ([7f3bae0](https://github.com/serenity-rs/poise/commit/7f3bae065a7e2984c6cf4c9106ebb55ea6e4a441))
+- Bump `trim-in-place` to resolve future incompatibility warning
+
+Detailed changelog: https://github.com/serenity-rs/poise/compare/v0.7.1...v0.7.2
+
+Thanks to [@AhmedEhab-SG](https://github.com/AhmedEhab-SG) and [@arqunis](https://github.com/arqunis)!
+
 # 0.7.1
 
 New features:
