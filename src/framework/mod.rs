@@ -113,10 +113,14 @@ async fn raw_dispatch_event<U, E>(
     }
 
     #[cfg(not(feature = "cache"))]
-    let bot_id = *framework.bot_id.get().expect("bot ID not set even though we awaited Ready");
+    let Some(bot_id) = framework.bot_id.get() else {
+        // Drop events before READY, this shouldn't happen except for serenity's "extra" events.
+        return;
+    };
+
     let framework = crate::FrameworkContext {
         #[cfg(not(feature = "cache"))]
-        bot_id,
+        bot_id: *bot_id,
         serenity_context,
         options: &framework.options,
     };
