@@ -2,12 +2,16 @@ use poise::{ChoiceParameter, serenity_prelude as serenity};
 
 use crate::{Context, Error};
 
+// When deriving `ChoiceParameter`, use `#[name]` to set the name of a variant, which can be
+// accessed using the variant's `name()` method. Similarly, `#[name_localized]` sets a localized
+// name, accessed via the `localized_name()` method. Discord will display the appropriate name for
+// slash commands based on the user's selected locale.
 #[derive(ChoiceParameter)]
 pub enum WelcomeChoice {
-    #[name = "Welcome to our cool server! Ask me if you need help"]
+    #[name = "Welcome to our cool server! Ask me if you need help."]
     #[name_localized(
         "de",
-        "Willkommen auf unserem coolen Server! Frag mich, falls du Hilfe brauchst"
+        "Willkommen auf unserem coolen Server! Frag mich, falls du Hilfe brauchst."
     )]
     #[name_localized(
         "es-ES",
@@ -35,6 +39,9 @@ pub enum WelcomeChoice {
 }
 
 /// Welcome a user
+///
+/// Demonstrates localization of the command name and description, parameter names and
+/// descriptions, and parameter choice names via the `ChoiceParameter` derive.
 #[poise::command(
     slash_command,
     name_localized("de", "begrüßen"),
@@ -58,7 +65,7 @@ pub async fn welcome(
     message: WelcomeChoice,
 ) -> Result<(), Error> {
     let message =
-        message.localized_name(ctx.locale().unwrap_or("")).unwrap_or_else(|| message.name());
-    ctx.say(format!("<@{}> {}", user.id, message)).await?;
+        message.localized_name(ctx.locale().unwrap_or_default()).unwrap_or_else(|| message.name());
+    ctx.say(format!("{user} {message}")).await?;
     Ok(())
 }

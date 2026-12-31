@@ -9,7 +9,7 @@ info = info
     .description = Shows information about the server
 
 # Parameter choices
-Ask = Welcome to our cool server! Ask me if you need help
+Ask = Welcome to our cool server! Ask me if you need help.
 GoodPerson = Welcome to the club, you're now a good person. Well, I hope.
 Controller = I hope that you brought a controller to play together!
 Coffee = Hey, do you want a coffee?

@@ -1,5 +1,8 @@
 use crate::{Context, Error};
 
+/// A simple pagination command
+///
+/// Demonstrates the `paginate` builtin.
 #[poise::command(slash_command, prefix_command)]
 pub async fn paginate(ctx: Context<'_>) -> Result<(), Error> {
     let pages = &[
