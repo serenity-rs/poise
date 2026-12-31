@@ -665,12 +665,12 @@ pub fn choice_parameter(input: TokenStream) -> TokenStream {
 /// [`FixedArray<Attachment>`]:https://docs.rs/serenity/latest/serenity/model/channel/struct.Attachment.html
 /// [`FixedArray<User>`]:https://docs.rs/serenity/latest/serenity/model/user/struct.User.html
 /// [`FixedArray<Role>`]:https://docs.rs/serenity/latest/serenity/model/guild/struct.Role.html
-/// [`FixedArray<GenericChannelId>`]:https://serenity-rs.github.io/serenity/next/serenity/model/id/struct.GenericChannelId.html
-/// [`Mentionables`]:https://serenity-rs.github.io/poise/next/poise/modal/struct.Mentionables.html
+/// [`FixedArray<GenericChannelId>`]:https://docs.rs/serenity/latest/serenity/model/id/struct.GenericChannelId.html
+/// [`Mentionables`]:https://docs.rs/poise/latest/poise/modal/struct.Mentionables.html
 /// [`ChannelType`]:https://docs.rs/serenity/latest/serenity/model/channel/enum.ChannelType.html
 /// [File Type Filtering]: https://docs.discord.com/developers/reference#file-type-filtering
-/// [`execute_modal()`]:https://serenity-rs.github.io/poise/next/poise/modal/fn.execute_modal.html
-/// [`execute_with_defaults()`]:https://serenity-rs.github.io/poise/next/poise/modal/trait.Modal.html#method.execute_with_defaults
+/// [`execute_modal()`]:https://docs.rs/poise/latest/poise/modal/fn.execute_modal.html
+/// [`execute_with_defaults()`]:https://docs.rs/poise/latest/poise/modal/trait.Modal.html#method.execute_with_defaults
 #[proc_macro_derive(
     Modal,
     attributes(

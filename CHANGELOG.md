@@ -31,6 +31,158 @@ this find-and-replace regex (VSCode flavor):
 - Replace: [@$1](https://github.com/$1)
 -->
 
+# 0.8.0
+
+Now with Serenity 13.0!
+
+Many of the breaking changes in Serenity 13.0 will also affect Poise users; see the [changelog](https://github.com/serenity-rs/serenity/blob/current/CHANGELOG.md#1300---2026-12-25) for migration info.
+
+New features:
+- Add support for components V2 ([e6f14c7](https://github.com/serenity-rs/poise/commit/e6f14c7233670a48c2b0f9f3132db0d86666f41e))
+  - See [feature_showcase/modal.rs](examples/feature_showcase/modal.rs) for an example:
+    ```rust
+    let components =
+        [serenity::CreateComponent::Container(serenity::CreateContainer::new(&container))];
+    let reply = poise::CreateReply::default()
+        .flags(serenity::MessageFlags::IS_COMPONENTS_V2)
+        .components(&components);
+    ```
+- Add file types for slash commands ([0dcd218](https://github.com/serenity-rs/poise/commit/0dcd2186d29fc1f99241f63f380effe95a588be3))
+  - Slash command arguments now support file type filtering; see [feature_showcase/parameter_attributes.rs](examples/feature_showcase/parameter_attributes.rs) for an example:
+    ```rust
+    #[file_types(".txt")] file: serenity::Attachment,
+    ```
+- Add new components to `Modal` derive ([8360e5a](https://github.com/serenity-rs/poise/commit/8360e5ae2b6738fafdeb59a6bc62b77885dbf935))
+  - All available modal components are now supported by the derive; see the [derive docs](https://docs.rs/poise/latest/poise/macros/derive.Modal.html) for details and examples. Also, see [feature_showcase/modal.rs](examples/feature_showcase/modal.rs):
+    ```rust
+    #[derive(Debug, poise::Modal)]
+    #[name = "My Modal"]
+    struct MyModal {
+        #[name = "Radio Group"]
+        #[radio_group("Option 1", "Option 2")]
+        #[radio_group_descriptions("This is the first option.", "This is the second option.")]
+        radio_group: Option<FixedString>,
+    }
+    ```
+
+API updates:
+- Swap to using serenity's data field ([3271896](https://github.com/serenity-rs/poise/commit/3271896b31482a954ffb48d291b29898bc1e14af))
+  - `Framework::user_data` and `FrameworkContext::user_data` have been replaced by serenity's data field.
+  - `Context::data()` and `FrameworkContext::user_data()` continue to function as an alternative to, for example, `ctx.serenity_context().data()`.
+  - Instead of user data being returned by `FrameworkBuilder::setup()`, it is passed into serenity's `ClientBuilder::data()`. See [basic_structure](examples/basic_structure/main.rs) and [fluent_localization](examples/fluent_localization/main.rs) examples:
+    ```rust
+    let client = serenity::ClientBuilder::new(token, intents)
+        .data::<Data>(Arc::new(Data { translations }))
+        .framework(Box::new(poise::Framework::new(options)))
+        .await;
+    ```
+- Remove `setup` function ([6e8220b](https://github.com/serenity-rs/poise/commit/6e8220b83c83c04aa388c983a60efa68618664f2))
+  - `FrameworkBuilder::setup()` has been removed.
+  - If you previously registered commands in the `setup` function, the recommended replacement is to use a prefix command. See [basic_structure](examples/basic_structure/main.rs) example:
+    ```rust
+    #[poise::command(prefix_command, owners_only)]
+    async fn register_commands(ctx: Context<'_>) -> Result<(), Error> {
+        let commands = &ctx.framework().options().commands;
+        poise::builtins::register_globally(ctx.http(), commands).await?;
+
+        ctx.say("Successfully registered slash commands!").await?;
+        Ok(())
+    }
+    ```
+- Remove unnecessary `event_handler` field ([8cd76c0](https://github.com/serenity-rs/poise/commit/8cd76c04afa23807bfdd5b5fea3c0497bac6f84d))
+  - `FrameworkOptions::event_handler` has been removed.
+  - An event handler can be set using serenity's `ClientBuilder::event_handler`. See [manual_dispatch](examples/manual_dispatch/main.rs) example:
+    ```rust
+    let mut client =
+        serenity::Client::builder(token, intents).event_handler(Arc::new(handler)).await?;
+    ```
+- Target latest serenity gateway changes ([cc603f3](https://github.com/serenity-rs/poise/commit/cc603f3a1fba2e7511cb46bdea530bd3afda3216))
+  - `Framework::shard_manager` and `FrameworkContext::shard_manager` have been removed.
+  - Serenity's `Context` now has a `shutdown_all` method and exposes a copy of its corresponding `ShardRunnerInfo`, so there's no need to explicitly hold on to a copy of the client's shard manager anymore. See [feature_showcase/checks.rs](examples/feature_showcase/checks.rs) for an example:
+    ```rust
+    #[poise::command(prefix_command, owners_only, hide_in_help)]
+    pub async fn shutdown(ctx: Context<'_>) -> Result<(), Error> {
+        ctx.serenity_context().shutdown_all();
+        Ok(())
+    }
+    ```
+
+Miscellaneous:
+- Switch serenity branch to `next` and fix first breakage ([69b2daa](https://github.com/serenity-rs/poise/commit/69b2daaa4605fdce5692f8661353f74a4bffd98c))
+- Fix breakage due to `FixedString` ([22f2ca4](https://github.com/serenity-rs/poise/commit/22f2ca4b6cd1a0a03499b6395997c4e536e61667))
+- Fix breakage due to `bool_to_bitflags` ([e77f7b9](https://github.com/serenity-rs/poise/commit/e77f7b953ef8b2763ca41cc942cc62f4d4518663))
+- Fix breakage due to `Cow` builders and use `Cow` builders in poise ([bfda21c](https://github.com/serenity-rs/poise/commit/bfda21c02c40b6751dfac6829bfae938b035b770))
+- Fix breakage caused by `AsRef` removal and clean up errors ([ef42a21](https://github.com/serenity-rs/poise/commit/ef42a216b061a362c69e6dde90f2e53673ef20c9))
+- Fix breakage caused by `AsRef` and `simd-json` removal ([055c4d6](https://github.com/serenity-rs/poise/commit/055c4d6fb3c3933f0b7c37f721c9926351e6854e))
+- Fix doc test and clippy warning ([e6d6cb4](https://github.com/serenity-rs/poise/commit/e6d6cb4ba32333ad51b24ed1211d44d3a5073613))
+- Fix breakage caused by builder trait removal ([19a8128](https://github.com/serenity-rs/poise/commit/19a8128ca1ea60d7090fa9b7ca5e6a0a1f9bc3ec))
+- Fix breakage caused by `extract_map` ([5526c1d](https://github.com/serenity-rs/poise/commit/5526c1d1da31d7c9f439c0a4d08cd4fde45b29e0))
+- Fix breakage caused by `reason` arguments ([d5896b0](https://github.com/serenity-rs/poise/commit/d5896b062882eb228074c432aa6f1f7ad10a52f7))
+- Fix breakage caused by switch from `CacheHttp` to `Http` ([7dfbfa4](https://github.com/serenity-rs/poise/commit/7dfbfa4c0a20b3abbe468294ada4236ae53cc598))
+- Fix breakage caused by `to_channel` changes ([a8e7f77](https://github.com/serenity-rs/poise/commit/a8e7f77d76d3e7902f20ee3ab78424cfd28da38a))
+- Swap `ctx.say()` to take `Cow` instead of `String` ([238249f](https://github.com/serenity-rs/poise/commit/238249fa7f4c92d1bc84fbb66ae22af6b8743f41))
+- Fix breakage caused by `client` feature removal ([72319c6](https://github.com/serenity-rs/poise/commit/72319c62c4be97337ceda040fa1e3c40bbefd34c))
+- Fix breakage caused by `Cow` in `CreateActionRow::Buttons` ([c4003cb](https://github.com/serenity-rs/poise/commit/c4003cb6569fe68c4b82978ee65bf9a374313a17))
+- Fix breakage casued by model passthrough removal ([577871e](https://github.com/serenity-rs/poise/commit/577871ee851b4f91a5c212f7e4d878db038b02e4))
+- Fix breakage due to `Interaction::app_permissions` unwrapping ([766748f](https://github.com/serenity-rs/poise/commit/766748f348f1eb22dbba28520a4bfb1a572df668))
+- Fix example breakage due to `Token` changes ([d72e593](https://github.com/serenity-rs/poise/commit/d72e593a193ec654c2259133ac58cf7f1cba1bea))
+- Fix builtin breakage due to collector rework ([6e77b83](https://github.com/serenity-rs/poise/commit/6e77b83f319bbb57e60b4d00e25b410a74c1e6aa))
+- Fix breakage caused by `track_edits` ([ef82681](https://github.com/serenity-rs/poise/commit/ef82681aba2ce1ff27035bac9fe69628371650ff))
+- Fix breakage due to `EventHandler` rewrite ([7f8d28b](https://github.com/serenity-rs/poise/commit/7f8d28b4a92c301a7316742d5991243bd459e108))
+- Fix breakage caused by thread split ([6732cc6](https://github.com/serenity-rs/poise/commit/6732cc6619655b01808e2a55d555117c236211fa))
+- Fix breakage caused by shard runner map rework ([09efe07](https://github.com/serenity-rs/poise/commit/09efe071db43c11091ce935d89dff5caeecb8c03))
+- Add `ArgumentConvert` trait from serenity ([deeb0c8](https://github.com/serenity-rs/poise/commit/deeb0c86722be7d98569fd3d7496c00f1a8ec913))
+- Fix `find_modal_text` breakage ([d898847](https://github.com/serenity-rs/poise/commit/d89884734b976dd8f9a99aec7cfd4f83554c48e6)) ([07da51d](https://github.com/serenity-rs/poise/commit/07da51d04b785646d150f4697fe2228a200020ab))
+- Fix tests due to breakage ([2c01502](https://github.com/serenity-rs/poise/commit/2c015021a7e9d37015fd0cf7eb38a8068e860b60))
+- Fix breakage from rebase ([82d9353](https://github.com/serenity-rs/poise/commit/82d93534fa528105881755f2754d13f9ae09385e))
+- Fix breakage caused by `ShardRunner` refactor ([1b84887](https://github.com/serenity-rs/poise/commit/1b84887fb68774220900abfd0474b30c3bbbe3d9))
+- Fix breakage caused by switch from `Vec` to `FixedArray` ([5e3be56](https://github.com/serenity-rs/poise/commit/5e3be5623d43e5e5a20d86cdb5f53c1972ebbbbb))
+- Fix breakage from components changes ([a447a85](https://github.com/serenity-rs/poise/commit/a447a859c2c3e21d7790ce83e506e0ba5704aa9f))
+- Fix breakage due to `NonMaxU32` `MemberCount` ([12fec8b](https://github.com/serenity-rs/poise/commit/12fec8bc10ddc9a6c2a6ab8fe57187730812b43b))
+- Bump MSRV to 1.95 and update CI workflows ([68b826b](https://github.com/serenity-rs/poise/commit/68b826b1d6f97d7d1df47a91c79a4d9fd5552869))
+- Clean up after rebase ([b2aa35f](https://github.com/serenity-rs/poise/commit/b2aa35f91d2aaa88fe127e4274bde0eefd7af761))
+- Migrate to Rust 2024 and adopt formatting and linting similar to serenity `next` ([e762abb](https://github.com/serenity-rs/poise/commit/e762abbdf210ef77ab46187f5d9710d7fca22c3e))
+  - `clippy` and `rustfmt` now use the `nightly` toolchain.
+- Move `context_methods!` into `poise-macros` as a proc macro ([a1d0e3e](https://github.com/serenity-rs/poise/commit/a1d0e3ee23e0a95b1192378acad27fa51a2bb8f0))
+- Update `parking_lot` dependency and fix CI ([52963f7](https://github.com/serenity-rs/poise/commit/52963f766fb8f7271fbafdcf595691d0037ad212))
+- Remove `chrono` feature ([4a2fb78](https://github.com/serenity-rs/poise/commit/4a2fb78d180d71fdb1d55b57023abed4e778c18e))
+  - Serenity now uses `jiff` as a `Timestamp` backend and no longer offers a `chrono` feature.
+- Fix breakage caused by obfuscated channel changes ([8515287](https://github.com/serenity-rs/poise/commit/851528796475c07bac8505599af59b8139daa526))
+- Fix CI and clarify errors related to obfuscated channels ([233c295](https://github.com/serenity-rs/poise/commit/233c295d6154f6c6e8e81159a69264a753b3084d))
+- Fix breakage caused by switch from `user`/`member` to `invoker` for `~Interaction` ([1c47b81](https://github.com/serenity-rs/poise/commit/1c47b8154a2fadf4689f4da72057f013e051cf6c))
+- Fix panic in `raw_dispatch_event` with `not(feature = "cache")` ([de6d97d](https://github.com/serenity-rs/poise/commit/de6d97de0414d3ff9c29531d95e30697071013ba))
+
+Detailed changelog: https://github.com/serenity-rs/poise/compare/v0.7.2...v0.8.0
+
+Thanks to [@arqunis](https://github.com/arqunis), [@GnomedDev](https://github.com/GnomedDev), [@jamesbt365](https://github.com/jamesbt365), [@meditationmind](https://github.com/meditationmind), [@mkrasnitski](https://github.com/mkrasnitski), [@NotNorom](https://github.com/NotNorom), [@nwerosama](https://github.com/nwerosama), [@Ruben172](https://github.com/Ruben172), [tazz4843](https://github.com/tazz4843), and [@zkxs](https://github.com/zkxs)!
+
+# 0.7.2
+
+New features:
+- Add `crate` option to poise macros ([7346bc1](https://github.com/serenity-rs/poise/commit/7346bc165532c65160df62be3114d6b279d9ce48))
+  - Crates that re-export poise no longer require their users to add poise as a dependency. The following is now possible:
+    ```rust
+    #[command(crate = "my_crate::poise", slash_command)]
+    pub async fn hello_world(ctx: Context<'_>) -> Result<(), Error> {...}
+    ```
+    ```rust
+    #[derive(my_crate::poise::Modal)]
+    #[poise(crate = "my_crate::poise")]
+    enum SomeEnum {...}
+    ```
+    `#[command]` defaults to `::poise` and derives default to `poise`.
+
+Behavior changes:
+- Fix `unreachable_code` warning in prefix commands
+
+Miscellaneous:
+- Add `CONTRIBUTING.md` ([7f3bae0](https://github.com/serenity-rs/poise/commit/7f3bae065a7e2984c6cf4c9106ebb55ea6e4a441))
+- Bump `trim-in-place` to resolve future incompatibility warning
+
+Detailed changelog: https://github.com/serenity-rs/poise/compare/v0.7.1...v0.7.2
+
+Thanks to [@AhmedEhab-SG](https://github.com/AhmedEhab-SG) and [@arqunis](https://github.com/arqunis)!
+
 # 0.7.1
 
 New features:
