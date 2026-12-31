@@ -1,4 +1,9 @@
 //! Implements the #[derive(ChoiceParameter)] derive macro
+#![allow(
+    clippy::redundant_field_names,
+    // See: https://github.com/TedDriggs/darling/issues/440
+    reason = "Triggered by #[darling(multiple)]"
+)]
 
 use proc_macro::TokenStream;
 use syn::spanned::Spanned as _;
